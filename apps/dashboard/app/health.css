@@ -1,0 +1,33 @@
+.workspace section.health {max-width:980px;overflow:auto}
+.health-title,.health-summary,.health-foot {display:flex;align-items:center;gap:10px}
+.health-title h1,.health-summary strong {margin-right:auto}
+.health-summary {padding:15px 20px;font-size:15px;border-radius:12px}
+.health-summary span,.health-ms,.health-foot {font-size:13px;font-variant-numeric:tabular-nums}
+.health-summary strong {font-weight:620}
+.health .ready {color:#265e47;background:#e5f2ea}
+.health .attention {color:#834607;background:#fff0d6}
+.health .down {color:#962b1b;background:#ffebe5}
+.health .unknown {color:#615e57;background:#eeede9}
+.health-list {border:1px solid var(--line);border-radius:16px;background:white}
+.health-list li {display:grid;grid-template-columns:160px 1fr 76px 110px;gap:16px;align-items:center;padding:20px 24px}
+.health-list li+li {border-top:1px solid var(--line)}
+.health-name {font-size:16px;font-weight:620;letter-spacing:-.02em}
+.health-detail,.health-ms,.health-foot {color:var(--muted)}
+.health-detail {font-size:14px;overflow-wrap:anywhere}
+.health-ms,.health-state {justify-self:end}
+.health-state {padding:4px 11px;font-size:13px;font-weight:600;border-radius:20px}
+.health-state:before {content:'';display:inline-block;width:6px;height:6px;background:currentColor;border-radius:50%;margin:0 6px 2px 0}
+.health-foot svg {flex:none}
+@media (max-width:800px){
+ .workspace section.health {padding:16px}
+ .health-list li {padding:14px;grid-template-columns:1fr auto;gap:6px}
+ .health-state {grid-row:1;grid-column:2}
+ .health-summary {flex-wrap:wrap;padding:12px;gap:5px}
+ .health-summary span {width:100%;margin-left:25px}
+ .health-title h1 {font-size:24px}
+}
+@media (max-width:380px){
+ .workspace header nav {gap:0}
+ .workspace header nav .btn {padding:0 3px;font-size:12px}
+ .health-title h1 {font-size:22px}
+}

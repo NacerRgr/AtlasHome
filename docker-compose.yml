@@ -1,0 +1,133 @@
+name: whatsapp-lead-automation
+
+x-node-security: &node-security
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  read_only: true
+  pids_limit: 128
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=32m
+
+services:
+  dashboard:
+    <<: *node-security
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+      - /app/dashboard/.next/cache:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000
+    build:
+      context: .
+      target: dashboard
+      args:
+        SUPABASE_URL: ${SUPABASE_URL}
+        SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - SUPABASE_URL
+      - SUPABASE_PUBLISHABLE_KEY
+      - DASHBOARD_IN_DOCKER=1
+      - OLLAMA_EMBED_HOST=http://host.docker.internal:11434
+      - SUPABASE_SECRET_KEY
+      - WHATSAPP_PHONE_NUMBER_ID
+      - WHATSAPP_ACCESS_TOKEN
+      - AUTO_REPLY_CUSTOMER_ID
+      - AUTO_REPLY_RECIPIENT_HASH
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      start_period: 15s
+      timeout: 5s
+      retries: 3
+
+  webhook:
+    <<: *node-security
+    build:
+      context: .
+      target: webhook
+    restart: unless-stopped
+    environment:
+      - WEBHOOK_HOST=0.0.0.0
+      - N8N_ORIGIN=http://n8n:5678
+      - SUPABASE_URL
+      - SUPABASE_SECRET_KEY
+      - WHATSAPP_VERIFY_TOKEN
+      - META_APP_SECRET
+      - WHATSAPP_PHONE_NUMBER_ID
+    ports:
+      - "127.0.0.1:8787:8787"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/webhooks/whatsapp').then(r=>process.exit(r.status===403?0:1))"]
+      interval: 15s
+      start_period: 10s
+      timeout: 5s
+      retries: 3
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate --metrics 0.0.0.0:20241 --url http://webhook:8787
+    restart: unless-stopped
+    depends_on:
+      webhook:
+        condition: service_healthy
+
+  tunnel-sync:
+    <<: *node-security
+    image: node:24-alpine
+    user: node
+    init: true
+    command: ["node", "/app/tunnel.mjs", "--watch"]
+    restart: unless-stopped
+    depends_on:
+      cloudflared:
+        condition: service_started
+    environment:
+      - META_APP_ID
+      - META_APP_SECRET
+      - WHATSAPP_VERIFY_TOKEN
+    volumes:
+      - ./scripts/tunnel.mjs:/app/tunnel.mjs:ro
+
+  responder:
+    <<: *node-security
+    build:
+      context: .
+      target: responder
+    restart: unless-stopped
+    environment:
+      - SUPABASE_URL
+      - SUPABASE_SECRET_KEY
+      - WHATSAPP_PHONE_NUMBER_ID
+      - WHATSAPP_ACCESS_TOKEN
+      - AUTO_REPLY_CUSTOMER_ID
+      - AUTO_REPLY_RECIPIENT_HASH
+      - AUTO_REPLY_SINCE
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.50.17
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set N8N_ENCRYPTION_KEY in .env}
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_EDITOR_BASE_URL: http://localhost:5678
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_PUBLIC_API_DISABLED: "true"
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: "none"
+      EXECUTIONS_DATA_SAVE_ON_ERROR: "none"
+      EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS: "false"
+      GENERIC_TIMEZONE: UTC
+      TZ: UTC
+    volumes:
+      - n8n_data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz/readiness').then(response => { if (!response.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+volumes:
+  n8n_data:

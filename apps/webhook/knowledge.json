@@ -1,0 +1,24 @@
+[
+  {
+    "id": "AH-01", "topic": "DELIVERY",
+    "search": {
+      "en": "Delivery times, shipping fees and postage. How many days will my parcel take? What does delivery cost?",
+      "fr": "Délais de livraison et frais de port. Combien coûte l’envoi et quand arrive le colis ?",
+      "ar": "مدة الشحن ورسوم التوصيل. متى يصل الطرد وكم سعر الشحن؟"
+    },
+    "en": ["Standard delivery in Morocco costs 30 MAD.", "Standard delivery in Morocco takes 2–5 business days after dispatch."],
+    "fr": ["Au Maroc, la livraison standard coûte 30 MAD.", "Au Maroc, la livraison standard prend 2 à 5 jours ouvrés après expédition."],
+    "ar": ["تبلغ تكلفة التوصيل العادي داخل المغرب 30 درهمًا.", "يستغرق التوصيل العادي داخل المغرب من يومين إلى 5 أيام عمل بعد الشحن."]
+  },
+  {
+    "id": "AH-02", "topic": "RETURNS",
+    "search": {
+      "en": "Return policy. Can I send my purchase back? How many days do I have to return an item?",
+      "fr": "Conditions et délai de retour. Est-ce possible de renvoyer un produit ?",
+      "ar": "سياسة الإرجاع. ما هي شروط ومدة إرجاع السلعة؟"
+    },
+    "en": ["You can request a return within 14 days of delivery for unused items in their original packaging."],
+    "fr": ["Vous pouvez demander un retour dans les 14 jours suivant la livraison pour un article inutilisé dans son emballage d’origine."],
+    "ar": ["يمكنك طلب إرجاع المنتج خلال 14 يومًا من استلامه إذا لم يُستخدم وكان في عبوته الأصلية."]
+  }
+]

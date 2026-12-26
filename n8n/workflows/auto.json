@@ -1,0 +1,95 @@
+{
+  "id": "AtlasHomeAuto001",
+  "name": "Atlas Home | Réponses IA · test privé",
+  "active": false,
+  "nodes": [
+    {
+      "id": "55266ea9-6678-4bc4-a86a-237a4fbe4841",
+      "name": "Nouveau texte WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -80
+      ],
+      "webhookId": "c047b286-a276-4263-90fd-30528887a596",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "atlas-whatsapp-text",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "0154347b-8b62-4737-b36b-5ba85c22d0de",
+      "name": "Secours toutes les 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        180
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "33c846bb-125b-4ff6-a186-dfc2daac44b2",
+      "name": "Traiter et répondre au numéro autorisé",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://responder:8080/process",
+        "options": {
+          "timeout": 180000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "connections": {
+    "Nouveau texte WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Traiter et répondre au numéro autorisé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Secours toutes les 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Traiter et répondre au numéro autorisé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

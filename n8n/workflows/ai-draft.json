@@ -1,0 +1,160 @@
+{
+  "id": "AtlasHomeDraft01",
+  "name": "Atlas Home | Brouillon IA",
+  "active": false,
+  "nodes": [
+    {
+      "id": "48f14379-26e5-42ef-96eb-4bc4c8c02332",
+      "name": "Générer un brouillon",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "140af269-f53e-4d34-a1e3-bb800f4d45d4",
+      "name": "Lire le dernier message client",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "url": "https://ljvxlzwibhygexumrjwi.supabase.co/rest/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "body,conversations!inner(state)"
+            },
+            {
+              "name": "conversations.state",
+              "value": "in.(NEW,AI_ACTIVE)"
+            },
+            {
+              "name": "sender",
+              "value": "eq.customer"
+            },
+            {
+              "name": "provider_id",
+              "value": "like.wamid.*"
+            },
+            {
+              "name": "order",
+              "value": "created_at.desc,id.desc"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AtlasHomeIntake1",
+          "name": "Atlas Home Supabase API"
+        }
+      }
+    },
+    {
+      "id": "b2095423-33f7-4720-b329-61658cc282a2",
+      "name": "Demander à Qwen3",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'qwen3:4b', stream: false, think: true, messages: [\n  { role: 'system', content: \"You write short WhatsApp replies for Atlas Home, a homeware shop. Reply in the customer's language (French, Arabic or English). For a greeting, greet the customer warmly, name Atlas Home and ask how you can help. Use one or two short sentences. You have no access to the catalog, orders or policies yet. Never invent details, request private data or claim an action was taken. If you need information, offer help from an agent. Output only the reply.\" },\n  { role: 'user', content: $json.body }\n], options: { num_ctx: 4096, num_predict: 2048, temperature: 0.6 } } }}",
+        "options": {
+          "timeout": 120000
+        }
+      }
+    },
+    {
+      "id": "0c49d9b2-8873-42f3-aa54-36446e454084",
+      "name": "Afficher le brouillon",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f534479f-b908-460e-b6e8-492c45423311",
+              "name": "brouillon",
+              "type": "string",
+              "value": "={{ $json.done_reason === \"stop\" && $json.message.content.trim() && !$json.message.content.includes(\"<think>\") ? $json.message.content.trim() : null }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Générer un brouillon": {
+      "main": [
+        [
+          {
+            "node": "Lire le dernier message client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire le dernier message client": {
+      "main": [
+        [
+          {
+            "node": "Demander à Qwen3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Demander à Qwen3": {
+      "main": [
+        [
+          {
+            "node": "Afficher le brouillon",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}

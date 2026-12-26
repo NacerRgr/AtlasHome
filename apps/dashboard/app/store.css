@@ -1,0 +1,40 @@
+.workspace section.store {max-width:980px;overflow:auto;gap:16px}
+.store-bar,.store-list li,.store-actions {display:flex;align-items:center;gap:12px}
+.store-bar h1,.store-bar h2 {margin-right:auto}
+.store-bar .input,.entry-copy {flex:1;min-width:0}
+.store .tab {font-weight:600}
+.store .tab-active {color:#a63d21}
+.store p,.store small {color:var(--muted);font-size:14px;line-height:1.55}
+.store-list {background:white;border:1px solid var(--line);border-radius:16px}
+.store-list li {padding:20px 24px;gap:22px}
+.store-list li+li {border-top:1px solid var(--line)}
+.store-list small {font-size:12px;letter-spacing:.04em}
+.store-list h2 {font-size:16px;margin:4px 0}
+.entry-copy {overflow-wrap:anywhere}
+.store-list b {font-weight:600;font-size:15px}
+.store-list .pill {width:100px;justify-content:center}
+.store-actions {gap:0}
+.store-form,.store-form label {display:grid;gap:14px}
+.store-form label {font-size:14px;gap:6px;font-weight:600;min-width:0}
+.store-form :is(.input,.select,.textarea) {width:100%;font-weight:400;font-size:15px}
+.store-form input[readonly] {background:#f8f7f5;color:#716f6b}
+.store-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:900px){
+ .workspace header:has(nav) {flex-wrap:wrap}
+ .workspace header nav {order:3;width:100%}
+ .workspace header nav button {flex:auto;padding-inline:6px}
+}
+@media(max-width:800px){
+ .workspace section.store {padding:16px;gap:12px}
+ .store-list li {flex-wrap:wrap;gap:10px;padding:14px}
+ .entry-copy {flex-basis:100%}
+ .store-actions {margin-left:auto}
+ .store-bar {gap:6px}
+ .store-bar .btn {padding:0 10px}
+ .store .tab {padding-inline:10px}
+}
+@media(max-width:380px){
+ .workspace header nav button {font-size:12px;padding:0 4px}
+ .workspace section.store {padding:12px}
+ .store-form {padding:16px}
+}
